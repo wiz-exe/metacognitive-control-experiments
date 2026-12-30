@@ -1,0 +1,2 @@
+# Line endings are not converted, because the checksums in experiment1/SHA256SUMS depend on the exact bytes
+* -text

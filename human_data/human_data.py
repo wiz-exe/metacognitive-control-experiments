@@ -11,8 +11,8 @@ https://github.com/SeHellmann/SeqSamplingConfidenceModels (commit 4d1c468):
     dataJRRDK.csv          from Exp2_RDK/JRRDK, direction of moving dots, five coherences
     dataKonfRDKTime.csv    from Exp2_RDK/KonfRDKtime, the same task with more sessions
 
-Writes human_data.csv (one row per person) and human_data.json (means with 95% t intervals) and
-prints the size of the sample and the exclusions.
+Writes human_data.csv (one row per person) and human_data.json (means with 95% t intervals, medians
+for the numbers of trials) and prints the size of the sample and the exclusions.
 """
 import json
 import sys
@@ -37,7 +37,7 @@ POWER = (stats.norm.ppf(0.975) + stats.norm.ppf(0.90)) ** 2  # two-sided test at
 def load(folder):
     """Trials that remain after the exclusions of Hellmann et al. Prints what was left out.
 
-    A person needs at least 640 trials. Of these people, trials with 0.3 s < rt < mean + 4 SD of the
+    A person needs at least 640 trials. Of these people, trials with 0.3 s < rt < mean + 4 SD of their
     own response times are kept.
     """
     kept, people = [], []

@@ -30,8 +30,9 @@ that pick their own checks often end up checking a single channel.
 | [figures](figures/) | The six figures, and the script for Figures 3 to 6 |
 
 The first four folders have a README that says where the results come from, explains the columns and lists the commands.
-Each experiment has a plan ([1](experiment1/plan.md), [2](experiment2/plan.md), [3](experiment3/plan.md)). The plans are
-local records. None was registered publicly.
+The plans of the three experiments are [experiment1/plan.md](experiment1/plan.md),
+[experiment2/plan.md](experiment2/plan.md) and [experiment3/plan.md](experiment3/plan.md). They are local records. None
+was registered publicly.
 
 Two things are not included. A pilot with 80 other networks preceded Experiment 2 and is not part of the results. The
 parameters of the 26 networks that were trained longer in the follow-up analyses were not saved. Their results are in
@@ -81,7 +82,8 @@ these commands, which train no networks, take less than a minute together:
     python figures/make_figures.py
 
 Scripts write into their own folder and replace the files there. The last digits of a result can change with the
-processor and the versions of the libraries.
+processor and the versions of the libraries. Networks that are trained again can differ more, see the end of
+[experiment2/README.md](experiment2/README.md).
 
 ## Figures
 

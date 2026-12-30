@@ -30,13 +30,13 @@ test episodes.
 
 ## Where each result comes from
 
-All tables are in `results/`. Contrasts and changes in accuracy are proportions there, the paper gives them in
-percentage points. Only `fig2.csv` is in percentage points already.
+All tables are in `results/`. They give contrasts and changes in accuracy as proportions, except for `fig2.csv`, which
+has percentage points like the paper.
 
 | In the paper | Table | Rows and columns |
 |---|---|---|
 | Contrasts of each network (Fig. 2) | `fig2.csv` | one row per network |
-| 15 of 24 networks locked in | `fig2.csv` | `first_probability_A` above 0.95 or below 0.05 (6 MLP, 4 CNN, 5 GRU). The interval is `scipy.stats.binomtest(15, 24).proportion_ci()` |
+| 15 of 24 networks locked in | `fig2.csv` | `first_probability_A` above 0.95 or below 0.05 (6 MLP, 4 CNN, 5 GRU). The interval is `scipy.stats.binomtest(15, 24).proportion_ci()`, with SciPy from `../requirements.txt` |
 | Mean contrasts with the intact code | `summary.csv` | `phase=first` or `balanced`, `transfer=0`, `mode=intact`: `monitor_A` (forecast), `sense_A` (choice) |
 | Planned criteria | `criteria.csv` | `phase=first`, `transfer=0`, `mode=erase_A` |
 | Cost of the altered choices in the initial networks | `summary.csv` | the same rows, `policy_cost` |
@@ -52,10 +52,10 @@ percentage points. Only `fig2.csv` is in percentage points already.
 
 The values for the ideal observer in the paper, including the last column of Table 1, come from
 [../experiment2/observer.json](../experiment2/observer.json). `results/observer.csv` compares more rules for the same
-task. Its rule `public_blind_A` chooses like an observer whose forecast for A has lost the history as well. It checks A
-more often (66% of the episodes) than a choice that alone has lost the history (60%). Its `choice_component` (2.28 when
-multiplied by 1,000, with `group=all` and `profile=pooled`) is therefore larger than the cost of the choice alone in
-Table 1 (2.12).
+task. Its rule `public_blind_A` values a check of A like an observer whose forecast for A has lost the history as well.
+It checks A more often (66% of the episodes) than an observer that lacks the history only when it chooses (60%). Its
+`choice_component` (2.28 when multiplied by 1,000, with `group=all` and `profile=pooled`) is therefore larger than the
+cost of the choice alone in Table 1 (2.12).
 
 ## Columns
 
@@ -133,7 +133,7 @@ Continued networks only. In a triplet the same errors occur with the high error 
 | `match_fraction`, `restricted_gap` | share of triplets in which the network was equally often right in all three episodes, and `match_gap` in these |
 | `pre_A` ... `pre_C` | accuracy of the initial forecasts over all three targets when A, B or C has the high error rate |
 | `hard_A`, `own_brier` | accuracy and Brier loss for the target of A in all episodes |
-| `type2_A`, `type2_B` | AUROC of the confidence in the answers to A and to B |
+| `type2_A`, `type2_B` | AUROC of the confidence in the answers to A and to B. The answer is the target that the initial forecast makes more likely |
 | `cost_A` | loss for the target of A when errors have unequal costs |
 | `weighted_choice` | cost of the altered choices |
 
@@ -169,16 +169,18 @@ the ROC curve (AUROC) for right and wrong answers to A, in 12,288 episodes with 
 | `disagreement`, `acc` | how often answer and read differ, accuracy of the answers |
 
 `choice_rules.csv` gives the Brier loss after the check when the forecasts are those of the network and the check is
-chosen by its own selector (`net`), at random, by the two-error rule (`threshold`, a channel counts as unreliable after
-two or more errors) or by the ideal observer (`bayes`). A negative `threshold_minus_net` means that the rule did better.
+chosen by its own selector (`net`), at random, by the two-error rule (`threshold`) or by the ideal observer (`bayes`).
+The two-error rule treats a channel as unreliable after two or more errors and takes the check with the larger expected
+gain. A negative `threshold_minus_net` means that the rule did better.
 
 `error_ranking_summary.csv` has the means of both tables, those of `choice_rules.csv` with `test=choice`. The 95% t
 interval goes from `lo` to `hi`, and `pos` counts the networks with a positive value.
 
 `error_ranking_exact.csv` has exact values for an observer that always answers with the read: the accuracy for A
-(`accuracy`) and the AUROC when its answers are ranked by the number of past errors in A or in B (`auc_by_A`,
-`auc_by_B`). `group` is `full` for all combinations of error rates in A and B, `triplets` for those of the matched
-triplets, and `A_low_triplets` or `A_high_triplets` for the triplets in which A has the low or the high error rate.
+(`accuracy`) and the AUROC when its answers are ranked by the number of past errors in A or in B, fewer errors first
+(`auc_by_A`, `auc_by_B`). `group` names the episodes: `full` for all combinations of error rates in A and B, `triplets`
+for the matched triplets, and `A_low_triplets` or `A_high_triplets` for only those episodes of the triplets in which A
+has the low or the high error rate.
 
 ### `observer.csv` and `train_*.csv`
 
@@ -218,4 +220,5 @@ commands trains half of the networks in about 7 minutes. They can run at the sam
     python continuation.py
 
 On Windows 11 a complete repetition with these versions gave the same weights and tables to the last digit, except for
-the running times in `train_*.csv`. Other processors can give slightly different numbers.
+the running times in `train_*.csv`, whose checksums therefore change. Other processors can give slightly different
+numbers.

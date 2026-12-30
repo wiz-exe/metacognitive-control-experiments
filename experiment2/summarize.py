@@ -2,10 +2,11 @@
 
     python summarize.py
 
-Reads per_network.csv, writes summary.json and prints the main results. Entries with three numbers
-hold the mean and the limits of the two-sided 95% t interval over the 24 networks of an architecture,
-in the order MLP, CNN, GRU. The entries gain_preferred, gain_other and gain_difference hold a single
-interval over all locked-in networks of the condition.
+Reads per_network.csv, writes summary.json and prints the main results. An interval is a list with
+the mean and the limits of the two-sided 95% t interval. Most entries have three of them, over the
+24 networks of the MLP, the CNN and the GRU. gain_preferred, gain_other and gain_difference have
+one, over all locked-in networks of the condition. locked counts these networks in each
+architecture, and exact95 is the exact interval for their proportion.
 """
 import json
 from pathlib import Path

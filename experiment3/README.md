@@ -56,8 +56,8 @@ slightly from those in `../experiment2/per_network.csv`.
 
 `lock_in.csv` has the training condition in `cell`. Its other columns are explained in `../experiment2/README.md`.
 
-`extra_*.csv` has the columns of `../experiment2/per_network.csv`. The networks with `what = weak` were tested at 0.035
-and 0.36, those with `what = long` at 0.15 and 0.25.
+The columns of `extra_*.csv` have the same meaning as in `../experiment2/per_network.csv`. The networks with
+`what = weak` were tested at 0.035 and 0.36, those with `what = long` at 0.15 and 0.25.
 
 `followup_*.csv`:
 
@@ -87,10 +87,10 @@ Losses in `followup_*.csv` and `extra_*.csv` are multiplied by 1,000. They are m
 for A counts one third, except for `..._unequal`, which concerns A alone. `var_forecast`, `cov_forecast` and `bias` are
 not multiplied.
 
-`average_*.csv` has one row for each network and number of random histories (`histories`). `beyond_constant` is the sum
-of `variance`, `covariance` and `bias`: the variance of the error probability that the network forecasts for A, minus
-twice its covariance with the error rate of A, and the squared difference between the mean forecast and the mean error
-rate. All four are multiplied by 1,000 and divided by three.
+`average_*.csv` has one row for each network and number of random histories (`histories`). `beyond_constant` is the loss
+for A beyond that of a constant forecast. It is the sum of `variance`, `covariance` and `bias`: the variance of the
+error probability that the network forecasts for A, minus twice its covariance with the error rate of A, and the squared
+difference between the mean forecast and the mean error rate. All four are multiplied by 1,000 and divided by three.
 
 ## Keys of `summary.json`
 
@@ -130,8 +130,9 @@ The commands with `0 4` do a quarter of the work and have to be run with `1 4`, 
     python followup.py average 0 4
 
 With four processes at the same time, `train` takes about 15 minutes, `networks` about 25, `extra` about 10 and the
-others a minute or two. These times are rough and depend on the processor. As in Experiment 2, new training does not
-repeat the stored weights exactly.
+others a minute or two. These times are rough and depend on the processor. New training does not repeat the stored
+weights exactly, but the differences are small. In 19 networks that were trained again no weight differed by more than
+0.0002.
 
 `summarize.py` and `../figures/make_figures.py` join all files `followup_*.csv`, and `summarize.py` all files
 `extra_*.csv`. A repetition should therefore be split in four as well, or start after the old files have been deleted.

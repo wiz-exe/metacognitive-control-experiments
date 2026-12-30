@@ -215,9 +215,10 @@ def probe_information(removal, k_train, k_test, k_fit, k_train_removal, k_test_r
 
 @jax.jit
 def pin_forecast(p, z, read, goal):
-    """Move every code until the forecast for A reaches the goal, in 25 Newton steps along the gradient.
+    """Move every code until the log odds of the forecast for A reach the goal.
 
-    A step changes the log odds by about 1 at most, so the displacement stays close to the smallest one.
+    Each of the 25 steps follows the local gradient and changes the log odds by about 1 at most. The
+    displacement is close to the smallest one that reaches the goal, but not equal to it.
     """
     def forecast(z, read):
         return log_odds_wrong(p, z[None], read[None])[0]

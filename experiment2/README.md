@@ -39,7 +39,7 @@ are drawn by `../figures/make_figures.py`.
 | Planned measure of covariation | same rows, `covariation`. It is larger in network *i* than in composite *i* in 71 of 72 cases | `single`, `composite`, `covariation_difference` |
 | Two-error rule against the selectors | same rows, `kind = single`: `behind_threshold` | `single` |
 | Networks trained and tested at other error rates (Fig. 5; Table 1) | conditions with a suffix: `dBrier0_A`, `dAcc0_A` | `pairs` |
-| Networks trained at 0.035/0.36 and tested at other error rates (Fig. 5; Table 1) | `kind = transfer`: `dBrier0_A`, `dAcc0_A` | `pairs`, under `transfer` |
+| Networks trained at 0.035/0.36 and tested at other error rates (Fig. 5a; Table 1) | `kind = transfer`: `dBrier0_A`, `dAcc0_A` | `pairs`, under `transfer` |
 
 The values for the ideal observer are in `observer.json`. Only the curve in Fig. 5a is computed in `make_figures.py`,
 with the same formula.
@@ -65,7 +65,7 @@ of Fig. 4a,b and the longer training.
 | `choice_cost`, `total_cost` | cost of the altered choices alone, and together with the altered forecasts |
 | `gain_random`, `gain_offer` | advantage of the trained choices over random ones, and over always taking the check that is more likely to succeed |
 | `behind_threshold` | loss of the trained choices minus that of the two-error rule. This rule treats a channel as unreliable after two or more errors and takes the check with the larger expected gain |
-| `covariation` | correlation of two log odds, that the read of A is wrong according to the forecast and that A is checked. The numbers of errors in A and B and the chances of success are held fixed, linear effects of the errors in C and of the new reads are removed |
+| `covariation` | correlation of two log odds, that the read of A is wrong according to the forecast and that A is checked. The numbers of errors in A and B and the chances of success are held fixed. The effects of the number of errors in C and of the new reads are removed by regression |
 
 A last letter names the intervention: `_A`, `_B` and `_C` the removal of that channel, `_R` a random displacement of the
 same length as `_A`. `forecast_A`, for example, is the forecast contrast that is left after the removal of A. Losses are
@@ -75,7 +75,8 @@ multiplied by 1,000 except for `brier0`, and Brier losses are means over the thr
 ## Keys of `summary.json` and `observer.json`
 
 In `summary.json` an interval is a list of the mean and the lower and upper 95% limit. Three intervals or three counts
-in a row stand for MLP, CNN and GRU. The four conditions at 0.035/0.36 have these further keys:
+in a row stand for MLP, CNN and GRU. The four conditions at 0.035/0.36 have further keys. Where no network is locked in,
+these are only `exact95` and `min_choice`:
 
 | Key | Meaning |
 |---|---|
@@ -97,7 +98,7 @@ each pair of error rates:
 | `unequal_costs` | rise in the decision loss for A with unequal error costs when its history is withheld |
 | `transfer_from_wide` | as `V`, for an observer that keeps assuming 0.035 and 0.36. Below zero its forecasts are better without the history |
 
-The other values belong to 0.035 and 0.36:
+The other values belong to 0.035 and 0.36 unless stated otherwise:
 
 | Key | Meaning |
 |---|---|
@@ -105,8 +106,8 @@ The other values belong to 0.035 and 0.36:
 | `choice_only_cost`, `total_cost` | rise in the loss after the check when the choice alone lacks the history of A, and when the forecast lacks it too |
 | `choice_contrasts_without_A_history` | choice contrasts for A and for B when the choice lacks the history of A |
 | `auroc_A_count`, `auroc_B_count` | area under the ROC curve when answers to A are ranked by the number of past errors in A or in B, fewer errors first, and exactly one channel has the high error rate |
-| `largest_contrast_within_margin` | largest forecast contrast whose removal can cost no more than 0.005 if the forecasts are calibrated |
-| `least_cost_of_abolishing_26.5_points` | lowest cost of removing a forecast contrast of 26.5 points if the forecasts are calibrated |
+| `largest_contrast_within_margin` | largest forecast contrast whose removal can cost no more than 0.005 if the forecasts are calibrated, at any pair of error rates |
+| `least_cost_of_abolishing_26.5_points` | lowest cost of removing a forecast contrast of 26.5 points if the forecasts are calibrated, at any pair of error rates |
 | `gap_at_which_V_reaches_0.005` | difference between two error rates around 0.2 at which `V` is 0.005 |
 | `V_by_history_length` | `V` for histories of 4 to 48 rounds |
 
@@ -128,6 +129,11 @@ takes one to two hours in a single process, and `evaluate`, which writes `per_ne
 Both steps can be split over several processes, for example `train 0 4` to `train 3 4`. After a split evaluation,
 `python experiment2.py merge` joins the parts into `per_network.csv` and deletes them.
 
-New training does not repeat the stored weights exactly, even on the same computer. Of 36 networks that were trained
-again, 31 differed from the stored ones by less than 0.001 in every weight. In three networks of `random_joint` (MLP 1,
-MLP 10 and CNN 16) choice contrasts changed by up to 16 points.
+New training does not repeat the stored weights exactly, even on the same computer. With encoders trained on prediction
+alone the difference hardly shows. In 60 such networks that were trained again (networks 0 to 3 of each architecture in
+these five conditions) no contrast changed by more than 0.05 points.
+
+With joint encoders small differences can grow during training. All 144 networks of `self_joint` and `random_joint` were
+trained again. In 38 of them a choice contrast changed by more than 1 point, in one by 45 points, but the means of the
+architectures changed by at most 2.6 points. In `self_joint` 43 networks locked in instead of 44 (CNN 19 no longer did),
+in `random_joint` again none.

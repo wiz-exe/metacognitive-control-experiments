@@ -41,7 +41,8 @@ The means and medians over all people are under `all` in `human_data.json`, with
 | In the paper | Columns or keys |
 |---|---|
 | Observer that does not know the reliability (Fig. 6b,c) | `reliability_accuracy`, `reliability_accuracy_70`, `reliability_brier` |
-| Value of the ratings (Fig. 6b,c) | `confidence_accuracy`, `confidence_brier`, `confidence_reward`, `answers_never_reversed` |
+| Value of the ratings (Fig. 6b,c) | `confidence_accuracy`, `confidence_brier`, `answers_never_reversed` |
+| Gain from an option to decline (not in the figure) | `confidence_reward` |
 | Numbers of trials | `trials_accuracy_70`, `trials_brier`, `trials_reward` |
 | Sensitivities of 1 and 3 with priors from 50 to 80% | `example` |
 
